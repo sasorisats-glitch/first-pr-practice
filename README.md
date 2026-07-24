@@ -68,3 +68,13 @@ allowlist. Never commit your `.env` file.
 ```bash
 pytest tests/test_strategy.py tests/test_risk.py
 ```
+
+There's also a manual, offline end-to-end simulation that drives the real
+`TradingBot`/`BinanceClient`/`RiskManager` through a scripted price series
+(buy on oversold, stop-loss, RSI-based sell) without any network access or
+API keys, and asserts no real order-placing call is ever made in dry-run
+mode:
+
+```bash
+python tests/manual/dry_run_sim.py
+```
