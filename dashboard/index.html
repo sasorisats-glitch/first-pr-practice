@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet Maintenance Dashboard</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app viz-root">
+
+  <header class="app-header">
+    <div>
+      <h1>Fleet Maintenance Dashboard</h1>
+      <p class="app-subtitle" id="app-subtitle">Loading…</p>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist">
+      <button class="tab active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+      <button class="tab" data-tab="fleet" role="tab" aria-selected="false">Fleet Register</button>
+      <button class="tab" data-tab="log" role="tab" aria-selected="false">Maintenance Log</button>
+      <button class="tab" data-tab="wip" role="tab" aria-selected="false">Work In Progress</button>
+    </nav>
+  </header>
+
+  <div id="sample-banner" class="banner" hidden>
+    Showing synthetic sample data. Generate your own dashboard with
+    <code>python3 scripts/build_dashboard_data.py path/to/export.xlsx</code>
+    — see the README in this folder.
+  </div>
+
+  <main id="panel-overview" class="panel">
+    <section class="kpi-grid" id="kpi-grid" aria-label="Key metrics"></section>
+
+    <section class="chart-row">
+      <figure class="card chart-card">
+        <figcaption>
+          <h2>Work orders by month</h2>
+          <button class="table-toggle" data-target="trend-orders">View as table</button>
+        </figcaption>
+        <div class="chart-body" id="chart-trend-orders"></div>
+        <div class="table-view" id="table-trend-orders" hidden></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption>
+          <h2>Downtime hours by month</h2>
+          <button class="table-toggle" data-target="trend-downtime">View as table</button>
+        </figcaption>
+        <div class="chart-body" id="chart-trend-downtime"></div>
+        <div class="table-view" id="table-trend-downtime" hidden></div>
+      </figure>
+    </section>
+
+    <section class="chart-row">
+      <figure class="card chart-card">
+        <figcaption>
+          <h2>Downtime hours by plant type</h2>
+          <button class="table-toggle" data-target="bar-plant-type">View as table</button>
+        </figcaption>
+        <div class="chart-body" id="chart-bar-plant-type"></div>
+        <div class="table-view" id="table-bar-plant-type" hidden></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption>
+          <h2>Work orders by maintenance type</h2>
+          <button class="table-toggle" data-target="bar-maint-type">View as table</button>
+        </figcaption>
+        <div class="chart-body" id="chart-bar-maint-type"></div>
+        <div class="table-view" id="table-bar-maint-type" hidden></div>
+      </figure>
+    </section>
+
+    <section class="chart-row">
+      <figure class="card chart-card">
+        <figcaption>
+          <h2>Top 10 units by downtime</h2>
+          <button class="table-toggle" data-target="bar-top-units">View as table</button>
+        </figcaption>
+        <div class="chart-body" id="chart-bar-top-units"></div>
+        <div class="table-view" id="table-bar-top-units" hidden></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption>
+          <h2>Technician job involvement (top 10)</h2>
+          <button class="table-toggle" data-target="bar-technicians">View as table</button>
+        </figcaption>
+        <div class="chart-body" id="chart-bar-technicians"></div>
+        <div class="table-view" id="table-bar-technicians" hidden></div>
+      </figure>
+    </section>
+  </main>
+
+  <main id="panel-fleet" class="panel" hidden>
+    <section class="card">
+      <div class="table-toolbar">
+        <input type="search" id="fleet-search" placeholder="Search fleet (unit no, model, location…)">
+        <select id="fleet-status-filter"><option value="">All statuses</option></select>
+        <select id="fleet-location-filter"><option value="">All locations</option></select>
+        <span class="result-count" id="fleet-count"></span>
+      </div>
+      <div class="table-scroll">
+        <table id="fleet-table">
+          <thead><tr>
+            <th>Unit No</th><th>Type</th><th>Model</th><th>Make</th>
+            <th>Location</th><th>End User</th><th>Status</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <main id="panel-log" class="panel" hidden>
+    <section class="card">
+      <div class="table-toolbar">
+        <input type="search" id="log-search" placeholder="Search log (plant no, problem, technician…)">
+        <select id="log-type-filter"><option value="">All plant types</option></select>
+        <select id="log-status-filter"><option value="">All repair statuses</option></select>
+        <span class="result-count" id="log-count"></span>
+      </div>
+      <div class="table-scroll">
+        <table id="log-table">
+          <thead><tr>
+            <th>Date</th><th>Plant</th><th>Type</th><th>Problem</th>
+            <th>Maintenance Type</th><th>Status</th><th>Downtime (hrs)</th><th>Supervisor</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pager" id="log-pager"></div>
+    </section>
+  </main>
+
+  <main id="panel-wip" class="panel" hidden>
+    <section class="card">
+      <p class="muted" id="wip-summary"></p>
+      <div class="table-scroll">
+        <table id="wip-table">
+          <thead><tr>
+            <th>Plant</th><th>Type</th><th>Problem</th><th>Status</th>
+            <th>Parts Order Status</th><th>Downtime so far</th><th>Supervisor</th><th>Remarks</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+</div>
+<script src="data.sample.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
