@@ -1,0 +1,10 @@
+# Dashboard: generated from a real Excel export, may contain real
+# names/operational data — never commit it. See dashboard/README.md.
+dashboard/data.js
+
+# Excel source files people might drop in the repo root while testing
+*.xlsx
+*.xlsm
+
+__pycache__/
+*.pyc
