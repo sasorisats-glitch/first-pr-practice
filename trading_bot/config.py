@@ -39,6 +39,8 @@ class Config:
     max_daily_loss_pct: float
     poll_interval_seconds: int
     dry_run: bool
+    webhook_secret: str
+    webhook_port: int
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -55,4 +57,6 @@ class Config:
             max_daily_loss_pct=_float("MAX_DAILY_LOSS_PCT", 0.05),
             poll_interval_seconds=_int("POLL_INTERVAL_SECONDS", 60),
             dry_run=_bool("DRY_RUN", True),
+            webhook_secret=os.getenv("WEBHOOK_SECRET", ""),
+            webhook_port=_int("WEBHOOK_PORT", 8000),
         )

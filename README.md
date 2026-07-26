@@ -78,3 +78,82 @@ mode:
 ```bash
 python tests/manual/dry_run_sim.py
 ```
+
+## WhatsApp signal trading
+
+In addition to the RSI bot, this repo can execute structured trade signals
+forwarded from a WhatsApp chat: `whatsapp_listener/` (Node.js) reads messages
+from a chat you configure and forwards them to `webhook_server.py` (Python),
+which parses each message and, if it's a clean signal, executes it on
+Binance using the same `BinanceClient`/`RiskManager` as the RSI bot.
+
+**⚠️ Read this before using it:**
+
+- **WhatsApp ToS / ban risk.** `whatsapp_listener/` uses `whatsapp-web.js`,
+  an unofficial library that automates WhatsApp Web. This is not sanctioned
+  by WhatsApp's Terms of Service and the linked WhatsApp account can be
+  banned. Use an account you're comfortable losing access to, not your only
+  phone number.
+- **Third-party signal risk.** Trades execute automatically based on
+  messages from a channel you don't control. There's no way for this code to
+  verify a signal is sound, timely, or not part of a pump-and-dump — you are
+  fully trusting whoever posts to that channel. A bad or malicious signal
+  becomes a real trade with no human check in between.
+- Only clean, structured signals are ever acted on; anything ambiguous is
+  rejected rather than guessed at (see the signal format below).
+
+### Signal format
+
+`webhook_server.py` only accepts messages matching (case-insensitive):
+
+```
+BUY BTCUSDT 45000 SL 44000 TP 46000
+SELL BTCUSDT 45000
+```
+
+`SL`/`TP` are optional. `BUY` opens a position if none is already open for
+that symbol; `SELL` closes the open position for that symbol (Binance Spot
+has no shorting, so `SELL` never opens a new position). Anything that
+doesn't match this shape — free-form commentary, missing fields, an invalid
+symbol — is rejected and logged, not traded.
+
+### Setup
+
+1. **Python webhook server** — handles parsing and order execution:
+
+   ```bash
+   pip install -r requirements.txt
+   cp .env.example .env   # fill in Binance keys, and set WEBHOOK_SECRET to a long random value
+   python webhook_server.py
+   ```
+
+   Keep `DRY_RUN=true` until you've watched it handle real signals correctly.
+
+2. **WhatsApp listener** — forwards messages from a chat to the webhook:
+
+   ```bash
+   cd whatsapp_listener
+   npm install
+   cp .env.example .env
+   npm run list-chats   # scan the printed QR code with WhatsApp (Linked Devices),
+                         # then copy the target chat's ID into .env as TARGET_CHAT_ID
+   npm start
+   ```
+
+   Set `WEBHOOK_SECRET` in `whatsapp_listener/.env` to the exact same value
+   as in the Python bot's `.env`.
+
+Both `.env` files are gitignored. Neither component can run in this
+project's CI or in a sandboxed session without real network access to
+WhatsApp/Binance — run them on your own machine.
+
+### Tests
+
+```bash
+pytest tests/test_signal_parser.py tests/test_signal_trader.py tests/test_webhook_server.py
+```
+
+These cover signal parsing (valid and malformed input), buy/sell/close
+logic, and the webhook's auth check — all without any network calls. There's
+no automated test for `whatsapp_listener/` itself since it requires a live,
+linked WhatsApp session.
