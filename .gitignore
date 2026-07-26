@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.venv/
+*.log
+
+# whatsapp_listener (Node)
+whatsapp_listener/node_modules/
+whatsapp_listener/.env
+whatsapp_listener/.wwebjs_auth/
+whatsapp_listener/.wwebjs_cache/
